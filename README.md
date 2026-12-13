@@ -2,6 +2,8 @@
 
 [![Calculator tests](https://github.com/shah77pc/calculator-expression-parser/actions/workflows/tests.yml/badge.svg)](https://github.com/shah77pc/calculator-expression-parser/actions/workflows/tests.yml)
 
+[Open the live calculator](https://shah77pc.github.io/calculator-expression-parser/)
+
 A small browser calculator with a hand-written arithmetic parser. It evaluates expressions from an editable input or on-screen keypad, displays errors in the page, and runs without a build step or third-party packages. The parser uses numeric tokens and explicit precedence rules; it never passes the expression to JavaScript `eval` or `Function`.
 
 ![Calculator running in a browser](assets/calculator-browser.png)
