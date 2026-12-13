@@ -2,6 +2,8 @@
 
 A small browser calculator with a hand-written arithmetic parser. It evaluates expressions from an editable input or on-screen keypad, displays errors in the page, and runs without a build step or third-party packages. The parser uses numeric tokens and explicit precedence rules; it never passes the expression to JavaScript `eval` or `Function`.
 
+![Calculator running in a browser](assets/calculator-browser.png)
+
 ## Features
 
 - Addition, subtraction, multiplication, and division with conventional precedence.
@@ -20,6 +22,17 @@ A small browser calculator with a hand-written arithmetic parser. It evaluates e
 
 The evaluator scans one token at a time with a sticky regular expression. `primary` handles numbers, signs, and parenthesized expressions; `product` consumes `*` and `/`; `sum` consumes `+` and `-`. This recursive-descent structure gives multiplication/division precedence over addition/subtraction and lets parentheses override it. The parser requires complete consumption of the input so trailing non-whitespace characters cannot be ignored.
 
+```mermaid
+flowchart LR
+    A[Keyboard or keypad] --> B[Expression input]
+    B --> C[Tokenizer]
+    C --> D[Primary: numbers, signs, parentheses]
+    D --> E[Product: multiply and divide]
+    E --> F[Sum: add and subtract]
+    F --> G[Result or parser error]
+    G --> H[Accessible output]
+```
+
 The browser UI prevents form navigation, calls the evaluator on submit, and writes either a numeric result or an error message through `textContent`. Button clicks alter the input at its current selection, clear the previous result, and return focus to the input. The result uses an `aria-live` output region, and keypad controls have labels where their visual symbols may be ambiguous.
 
 ## Run
@@ -34,6 +47,6 @@ node --test calculator.test.mjs
 
 The staged source passes all 13 included tests on Node 26.13.0. The original local ESM adapter imported a default export from a plain browser/CommonJS script and failed under that Node version; this repository uses `createRequire` in the adapter, leaving the browser evaluator unchanged.
 
-## Limits
+## Arithmetic behavior
 
-The grammar intentionally covers basic arithmetic only. It does not provide exponentiation, functions, variables, memory, scientific notation, locale-specific decimal separators, or arbitrary-precision arithmetic. Results use JavaScript `Number`, so floating-point rounding applies (for example, `0.1 + 0.2`), and sufficiently large results are rejected when non-finite. Parenthesis depth is capped at 256; this is a safeguard against runaway recursion, not a general complexity limit. The test suite exercises the parser but does not include automated browser interaction tests.
+The grammar covers basic arithmetic with decimal operands, unary signs, and parentheses. Results use JavaScript `Number`, so standard floating-point rounding applies (for example, `0.1 + 0.2`). Non-finite results produce an error. Parenthesis depth is capped at 256 to protect the recursive parser. The 13 Node tests exercise expression evaluation and error cases; the screenshot above shows the actual browser interface.
