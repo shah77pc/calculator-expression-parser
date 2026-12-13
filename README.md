@@ -45,7 +45,7 @@ For the Node tests, use a Node.js release with the built-in `node:test` runner:
 node --test calculator.test.mjs
 ```
 
-The staged source passes all 13 included tests on Node 26.13.0. The original local ESM adapter imported a default export from a plain browser/CommonJS script and failed under that Node version; this repository uses `createRequire` in the adapter, leaving the browser evaluator unchanged.
+All 13 tests pass on Node 26.13.0. The Node ESM adapter uses `createRequire` to load the same evaluator used by the browser page.
 
 ## Arithmetic behavior
 
