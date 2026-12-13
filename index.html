@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; padding: 1rem; display: grid; place-items: center;
+      background: #101827; color: #f1f5f9; font: 1rem system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 24rem); padding: 1.25rem; border-radius: 1rem;
+      background: #1e293b; border: 1px solid #475569;
+    }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+    label { display: block; margin-bottom: .35rem; }
+    input, button { font: inherit; }
+    input {
+      width: 100%; padding: .7rem; background: #0f172a; color: inherit;
+      border: 1px solid #64748b; border-radius: .5rem; font-size: 1.25rem;
+    }
+    output { display: block; min-height: 2.75rem; padding: .5rem 0; overflow-wrap: anywhere; }
+    output.error { color: #fecaca; }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+    button {
+      min-height: 2.75rem; padding: .35rem; border: 0; border-radius: .5rem;
+      background: #334155; color: inherit; cursor: pointer;
+    }
+    button:hover { background: #475569; }
+    button[type=submit] { background: #bfdbfe; color: #172554; }
+    button[type=submit]:hover { background: #dbeafe; }
+    :focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+    .hint { margin: .75rem 0 0; color: #cbd5e1; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculator</h1>
+    <form id="calculator">
+      <label for="expression">Expression</label>
+      <input id="expression" type="text" autocomplete="off" spellcheck="false" aria-describedby="keyboard-hint">
+      <output id="result" for="expression" aria-live="polite"></output>
+      <div class="keys">
+        <button type="button" data-action="clear">Clear</button>
+        <button type="button" data-action="backspace" aria-label="Backspace">⌫</button>
+        <button type="button" data-insert="(" aria-label="Open parenthesis">(</button>
+        <button type="button" data-insert=")" aria-label="Close parenthesis">)</button>
+        <button type="button" data-insert="7">7</button>
+        <button type="button" data-insert="8">8</button>
+        <button type="button" data-insert="9">9</button>
+        <button type="button" data-insert="/" aria-label="Divide">÷</button>
+        <button type="button" data-insert="4">4</button>
+        <button type="button" data-insert="5">5</button>
+        <button type="button" data-insert="6">6</button>
+        <button type="button" data-insert="*" aria-label="Multiply">×</button>
+        <button type="button" data-insert="1">1</button>
+        <button type="button" data-insert="2">2</button>
+        <button type="button" data-insert="3">3</button>
+        <button type="button" data-insert="-" aria-label="Subtract">−</button>
+        <button type="button" data-insert="0">0</button>
+        <button type="button" data-insert="." aria-label="Decimal point">.</button>
+        <button type="submit" aria-label="Equals">=</button>
+        <button type="button" data-insert="+" aria-label="Add">+</button>
+      </div>
+      <p class="hint" id="keyboard-hint">Type an expression. Press Enter to calculate or Escape to clear.</p>
+    </form>
+  </main>
+  <script src="calculator.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById('calculator');
+      const expression = document.getElementById('expression');
+      const result = document.getElementById('result');
+
+      function showResult(message = '', error = false) {
+        result.textContent = message;
+        result.classList.toggle('error', error);
+      }
+
+      function clear() {
+        expression.value = '';
+        showResult();
+        expression.focus();
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!expression.value.trim()) {
+          showResult('Enter an expression.', true);
+        } else if (typeof evaluateCalculator !== 'function') {
+          showResult('Calculator engine could not load.', true);
+        } else {
+          try {
+            showResult(String(evaluateCalculator(expression.value)));
+          } catch (error) {
+            showResult(error instanceof Error ? error.message : String(error), true);
+          }
+        }
+        expression.focus();
+      });
+
+      form.addEventListener('click', (event) => {
+        const button = event.target.closest('button[type="button"]');
+        if (!button) return;
+        if (button.dataset.action === 'clear') {
+          clear();
+          return;
+        }
+        const { selectionStart: start, selectionEnd: end } = expression;
+        if (button.dataset.action === 'backspace') {
+          expression.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+        } else {
+          expression.setRangeText(button.dataset.insert, start, end, 'end');
+        }
+        showResult();
+        expression.focus();
+      });
+
+      expression.addEventListener('input', () => showResult());
+      form.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !event.isComposing) {
+          event.preventDefault();
+          clear();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
